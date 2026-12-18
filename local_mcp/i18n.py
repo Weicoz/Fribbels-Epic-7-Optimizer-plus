@@ -84,6 +84,7 @@ _ATTR_SPECS: tuple[tuple[str, str, str], ...] = (
     ("wind", "木", "wind 自然 木 风 earth"),
     ("light", "光", "light 光明 光"),
     ("dark", "暗", "dark 黑暗 暗"),
+    ("aether", "aether", "aether"),
 )
 
 _ROLE_SPECS: tuple[tuple[str, str, str], ...] = (

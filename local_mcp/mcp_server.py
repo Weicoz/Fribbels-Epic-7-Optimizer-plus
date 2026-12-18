@@ -112,7 +112,7 @@ TOOLS: list[dict[str, Any]] = [
         {
             "query": _s("Chinese or English hero name (exact or substring) or hero UUID."),
             "stars": _i("Filter by star level (e.g. 5 or 6)."),
-            "attribute": _s("Filter by attribute (火/水/木/光/暗 or fire/ice/wind/light/dark)."),
+            "attribute": _s("Filter by attribute (火/水/木/光/暗 or fire/ice/wind/light/dark/aether)."),
             "role": _s("Filter by role (骑士/战士/盗贼/射手/魔导士/精灵师 or English)."),
             "equipped_only": _b("Only return heroes with 6 equipped items.", default=False),
             **{f"min_{k}": _i() for k in ("spd", "atk", "hp", "def", "cr", "cd", "eff", "res", "gs")},

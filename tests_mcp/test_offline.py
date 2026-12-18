@@ -2635,6 +2635,56 @@ class TestOfflineMcpAndLogic(unittest.TestCase):
         self.assertIn("ecp6h-chaos", ref_by_id)
         self.assertEqual(ref_by_id["ecp6h-chaos"]["material"], "Otherworld")
 
+    def test_aether_attribute_resolution_and_query_heroes_psyche(self) -> None:
+        # 1) 上游 herodata 中 Psyche (c2188) 为第 6 属性 aether，仓内无官中译名时保留原文显示
+        self.assertEqual(self.catalog.hero_data["Psyche"]["attribute"], "aether")
+        self.assertEqual(self.catalog.hero_zh("Psyche"), "赛姬")
+        self.assertEqual(self.catalog.resolve_hero_name("赛姬"), "Psyche")
+        self.assertEqual(self.catalog.resolve_attribute("aether"), "aether")
+        self.assertEqual(self.catalog.resolve_attribute("Aether"), "aether")
+        self.assertEqual(self.catalog.attribute_zh("aether"), "aether")
+
+        # 2) MCP 工具说明同步包含 aether
+        qh_tool = next(t for t in TOOLS if t["name"] == "fribbels_query_heroes")
+        self.assertIn("aether", qh_tool["inputSchema"]["properties"]["attribute"]["description"])
+
+        # 3) query_heroes(attribute="aether") 与 CLI --attribute aether 均精准命中 Psyche
+        psyche_hero = {
+            "id": "hero-psyche",
+            "name": "Psyche",
+            "stars": 6,
+            "rarity": 5,
+            "attribute": "aether",
+            "role": "knight",
+            "spd": 240,
+            "hp": 21000,
+            "def": 1450,
+            "atk": 1500,
+            "score": 400,
+            "sets": [0] * 24,
+            "equipment": {},
+            "builds": [],
+        }
+        backend = FakeBackendClient(self.heroes + [psyche_hero], self.items_a + self.items_b + self.items_spare)
+        svc = FribbelsService(self.cfg, catalog=self.catalog, backend=backend)
+
+        res = svc.query_heroes(attribute="aether")
+        self.assertEqual(res["matched_count"], 1)
+        self.assertEqual(len(res["heroes"]), 1)
+        hit = res["heroes"][0]
+        self.assertEqual(hit["name"], "Psyche")
+        self.assertEqual(hit["name_zh"], "赛姬")
+        self.assertEqual(hit["attribute"], "aether")
+        self.assertEqual(hit["attribute_zh"], "aether")
+
+        buf = io.StringIO()
+        with mock.patch("sys.stdout", buf):
+            rc = cli_main(["heroes", "--attribute", "aether"], service=svc)
+        self.assertEqual(rc, 0)
+        cli_out = json.loads(buf.getvalue())
+        self.assertEqual(cli_out["matched_count"], 1)
+        self.assertEqual(cli_out["heroes"][0]["name"], "Psyche")
+
 
 if __name__ == "__main__":
     unittest.main()
